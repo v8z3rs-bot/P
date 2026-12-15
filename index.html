@@ -2,470 +2,765 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Lemons</title>
-<link id="favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23fb2651'/%3E%3C/svg%3E" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Funkin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23ff3b6c'/%3E%3C/svg%3E" />
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   :root {
-    --bg: #0d0d12;
-    --panel: #15151e;
-    --panel-2: #1c1c28;
-    --border: #26263a;
-    --text: #e8e8f0;
-    --muted: #8a8a9e;
-    --accent: #fb2651;
-    --accent-dim: #c81e42;
+    --bg:#1a0a1f; --panel:#2a1230; --panel2:#3a1a44; --border:#5a2a66;
+    --text:#f5e8fa; --muted:#a080b0;
+    --pink:#ff3b6c; --cyan:#00e5ff; --purple:#c060ff; --green:#4aff8a; --red:#ff5050;
+    --l-purple:#c23dcb; --l-blue:#3dafe8; --l-green:#3de87a; --l-red:#e8443d;
   }
-  html, body { height: 100%; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+  html,body { height:100%; overflow:hidden; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif; }
+  #app { position:fixed; inset:0; display:flex; flex-direction:column; }
 
-  /* header */
-  header {
-    position: sticky; top: 0; z-index: 10;
-    background: rgba(13,13,18,0.9);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 20px;
-    display: flex; align-items: center; gap: 16px;
-  }
-  .brand {
-    display: flex; align-items: center; gap: 10px;
-    font-size: 22px; font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-  .brand-dot {
-    width: 28px; height: 28px; border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 20px rgba(251,38,81,0.5);
-  }
-  .search {
-    flex: 1; max-width: 420px;
-    position: relative;
-  }
-  .search input {
-    width: 100%; padding: 10px 14px;
-    background: var(--panel); color: var(--text);
-    border: 1px solid var(--border); border-radius: 10px;
-    font-size: 15px; outline: none;
-  }
-  .search input:focus { border-color: var(--accent); }
-  .icon-btn {
-    width: 40px; height: 40px;
-    display: grid; place-items: center;
-    background: var(--panel); color: var(--text);
-    border: 1px solid var(--border); border-radius: 10px;
-    cursor: pointer; font-size: 18px;
-    transition: border-color 0.15s;
-  }
-  .icon-btn:hover { border-color: var(--accent); }
+  /* screens */
+  .screen { position:absolute; inset:0; display:none; flex-direction:column; }
+  .screen.active { display:flex; }
 
-  /* filter pills */
-  .filters {
-    display: flex; gap: 8px; padding: 16px 20px 8px;
-    overflow-x: auto; -webkit-overflow-scrolling: touch;
+  /* title */
+  #title { align-items:center; justify-content:center; text-align:center; background:radial-gradient(ellipse at top, #3a1a44 0%, #1a0a1f 70%); }
+  .logo { font-size:72px; font-weight:900; letter-spacing:-0.04em; color:var(--pink); text-shadow:0 0 30px rgba(255,59,108,0.6), 0 4px 0 #8a1a3a; margin-bottom:12px; }
+  .tag { color:var(--muted); font-size:16px; margin-bottom:40px; }
+  .menu-btn {
+    width:260px; padding:14px 20px; margin:6px 0; font-size:18px; font-weight:800;
+    background:var(--panel); color:var(--text); border:2px solid var(--border);
+    border-radius:12px; cursor:pointer; transition:all 0.15s;
   }
-  .filters::-webkit-scrollbar { display: none; }
-  .pill {
-    padding: 8px 14px; border-radius: 999px;
-    background: var(--panel); color: var(--muted);
-    border: 1px solid var(--border);
-    font-size: 14px; font-weight: 600;
-    cursor: pointer; white-space: nowrap;
-    transition: all 0.15s;
-  }
-  .pill.active {
-    background: var(--accent); color: #fff;
-    border-color: var(--accent);
-  }
-  .pill:hover:not(.active) { color: var(--text); border-color: var(--accent-dim); }
+  .menu-btn:hover, .menu-btn:focus { background:var(--pink); border-color:var(--pink); transform:translateY(-2px); outline:none; }
+  .menu-btn.small { width:auto; padding:8px 14px; font-size:14px; margin:4px; }
 
-  /* grid */
-  main { padding: 16px 20px 40px; }
-  .section-title {
-    font-size: 14px; font-weight: 700;
-    color: var(--muted); text-transform: uppercase;
-    letter-spacing: 0.1em; margin: 20px 0 12px;
+  /* song select */
+  #select { padding:20px; overflow-y:auto; }
+  .bar { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+  .bar h2 { font-size:22px; font-weight:800; flex:1; }
+  .song-list { display:grid; gap:10px; }
+  .song-row {
+    display:flex; align-items:center; gap:12px; padding:14px;
+    background:var(--panel); border:1px solid var(--border); border-radius:12px;
+    cursor:pointer; transition:all 0.15s;
   }
-  .grid {
-    display: grid; gap: 14px;
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  }
-  .card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 14px; overflow: hidden;
-    cursor: pointer; transition: all 0.2s;
-    display: flex; flex-direction: column;
-  }
-  .card:hover {
-    transform: translateY(-4px);
-    border-color: var(--accent);
-    box-shadow: 0 10px 30px rgba(251,38,81,0.2);
-  }
-  .card-thumb {
-    aspect-ratio: 16 / 10;
-    background: var(--panel-2);
-    display: grid; place-items: center;
-    font-size: 48px; font-weight: 800;
-    color: var(--accent); position: relative;
-    overflow: hidden;
-  }
-  .card-thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .card-body { padding: 10px 12px; }
-  .card-title {
-    font-size: 14px; font-weight: 700;
-    overflow: hidden; text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .card-cat {
-    font-size: 11px; color: var(--muted);
-    text-transform: uppercase; letter-spacing: 0.08em;
-    margin-top: 2px;
-  }
+  .song-row:hover { border-color:var(--pink); background:var(--panel2); }
+  .song-info { flex:1; }
+  .song-name { font-weight:800; font-size:16px; }
+  .song-meta { font-size:12px; color:var(--muted); margin-top:2px; }
+  .song-score { text-align:right; }
+  .score-val { font-weight:800; color:var(--cyan); font-size:16px; }
+  .score-sub { font-size:11px; color:var(--muted); }
+  .diff-pills { display:flex; gap:4px; margin-left:8px; }
+  .diff-pill { padding:4px 8px; font-size:11px; font-weight:700; border-radius:6px; background:var(--panel2); color:var(--muted); cursor:pointer; }
+  .diff-pill.active { background:var(--pink); color:#fff; }
 
-  /* modal */
-  .modal {
-    position: fixed; inset: 0; z-index: 100;
-    background: rgba(0,0,0,0.85);
-    display: none; align-items: center; justify-content: center;
-    padding: 20px;
+  /* play */
+  #play { background:#0a0514; }
+  #stage { flex:1; position:relative; overflow:hidden; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  .hud {
+    position:absolute; top:10px; left:10px; right:10px; z-index:2;
+    display:flex; gap:12px; align-items:center; font-weight:800;
+    text-shadow:0 2px 4px rgba(0,0,0,0.8);
   }
-  .modal.open { display: flex; }
-  .modal-content {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 14px; overflow: hidden;
-    width: 100%; max-width: 1100px;
-    display: flex; flex-direction: column;
-    max-height: 90vh;
+  .hud-title { font-size:14px; color:var(--muted); flex:1; }
+  .hud-score { color:var(--cyan); font-size:18px; }
+  .hud-combo { color:var(--pink); font-size:18px; }
+  .hud-acc { color:var(--green); font-size:14px; }
+  .health-wrap {
+    position:absolute; left:20px; right:20px; bottom:110px; z-index:2;
+    height:16px; background:var(--panel); border:2px solid var(--border); border-radius:10px; overflow:hidden;
   }
-  .modal-bar {
-    padding: 10px 14px; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; gap: 10px;
-    background: var(--panel-2);
+  .health-bar { height:100%; background:linear-gradient(90deg, var(--red), var(--pink), var(--green)); transition:width 0.1s; }
+  .touch-pad {
+    position:absolute; left:0; right:0; bottom:0; z-index:3;
+    display:flex; gap:4px; padding:10px; height:100px;
   }
-  .modal-title { flex: 1; font-weight: 700; font-size: 15px; }
-  .modal-btn {
-    padding: 6px 10px; font-size: 13px;
-    background: var(--panel); color: var(--text);
-    border: 1px solid var(--border); border-radius: 8px;
-    cursor: pointer;
+  .touch-pad .pad {
+    flex:1; border-radius:14px; background:var(--panel); border:2px solid var(--border);
+    display:grid; place-items:center; font-size:28px; font-weight:900; color:var(--muted);
+    cursor:pointer;
   }
-  .modal-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .modal-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .modal-frame-wrap {
-    flex: 1; background: #000;
-    min-height: 500px;
+  .touch-pad .pad.p { color:var(--purple); border-color:var(--l-purple); }
+  .touch-pad .pad.d { color:var(--cyan); border-color:var(--l-blue); }
+  .touch-pad .pad.u { color:var(--green); border-color:var(--l-green); }
+  .touch-pad .pad.r { color:var(--red); border-color:var(--l-red); }
+  .touch-pad .pad.active { background:var(--text); color:var(--bg) !important; }
+  .verdict {
+    position:absolute; left:50%; top:45%; transform:translate(-50%,-50%);
+    font-size:48px; font-weight:900; pointer-events:none; opacity:0; z-index:2;
+    text-shadow:0 4px 8px rgba(0,0,0,0.9);
   }
-  .modal-frame { width: 100%; height: 100%; min-height: 500px; border: 0; display: block; }
+  .verdict.show { animation:pop 0.6s ease-out; }
+  @keyframes pop { 0%{opacity:0;transform:translate(-50%,-30%) scale(0.5);} 30%{opacity:1;transform:translate(-50%,-50%) scale(1.2);} 100%{opacity:0;transform:translate(-50%,-70%) scale(1);} }
 
-  /* settings panel */
-  .panel-pop {
-    position: fixed; top: 70px; right: 20px; z-index: 50;
-    width: 320px; background: var(--panel); border: 1px solid var(--border);
-    border-radius: 14px; padding: 16px;
-    display: none;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-  }
-  .panel-pop.open { display: block; }
-  .panel-pop h3 {
-    font-size: 13px; text-transform: uppercase;
-    letter-spacing: 0.1em; color: var(--muted);
-    margin-bottom: 10px;
-  }
-  .row { display: flex; gap: 8px; margin-bottom: 10px; }
-  .row select, .row input {
-    flex: 1; padding: 8px 10px;
-    background: var(--panel-2); color: var(--text);
-    border: 1px solid var(--border); border-radius: 8px;
-    font-size: 14px; outline: none;
-  }
-  .row button {
-    padding: 8px 12px; background: var(--accent); color: #fff;
-    border: 0; border-radius: 8px; font-weight: 600;
-    cursor: pointer; font-size: 14px;
-  }
-  .row.full { flex-direction: column; }
-  .hint { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  /* results */
+  #results { align-items:center; justify-content:center; text-align:center; padding:20px; background:radial-gradient(ellipse at center, #3a1a44 0%, #0a0514 80%); }
+  .result-title { font-size:48px; font-weight:900; color:var(--pink); margin-bottom:20px; }
+  .result-stats { display:grid; gap:10px; margin-bottom:30px; min-width:280px; }
+  .result-row { display:flex; justify-content:space-between; padding:10px 16px; background:var(--panel); border:1px solid var(--border); border-radius:10px; font-weight:700; }
+  .result-row .k { color:var(--muted); }
+  .rank { font-size:120px; font-weight:900; margin-bottom:12px; }
+  .rank.s { color:#ffd700; text-shadow:0 0 30px #ffd700; }
+  .rank.a { color:#4aff8a; text-shadow:0 0 30px #4aff8a; }
+  .rank.b { color:#00e5ff; text-shadow:0 0 30px #00e5ff; }
+  .rank.c { color:#ff9f40; text-shadow:0 0 30px #ff9f40; }
+  .rank.f { color:#ff3030; text-shadow:0 0 30px #ff3030; }
 
-  /* empty state */
-  .empty {
-    text-align: center; padding: 60px 20px;
-    color: var(--muted);
+  /* mods */
+  #mods { padding:20px; overflow-y:auto; }
+  textarea {
+    width:100%; height:200px; padding:12px; background:var(--panel2); color:var(--text);
+    border:1px solid var(--border); border-radius:10px; font-family:ui-monospace,monospace;
+    font-size:13px; resize:vertical; outline:none;
   }
+  .mod-row {
+    display:flex; align-items:center; gap:10px; padding:12px;
+    background:var(--panel); border:1px solid var(--border); border-radius:10px; margin-bottom:8px;
+  }
+  .mod-row .n { flex:1; font-weight:700; }
+  .mod-row .c { font-size:12px; color:var(--muted); }
+  .danger { background:#5a1818; border-color:#8a2828; }
 
-  /* about:blank launcher */
-  .ab-link {
-    display: block; text-align: center;
-    padding: 10px; background: var(--accent); color: #fff;
-    border-radius: 8px; text-decoration: none; font-weight: 700;
-    margin-bottom: 10px;
-  }
+  h3 { font-size:14px; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); margin:16px 0 8px; }
+  .hint { font-size:12px; color:var(--muted); margin:6px 0 10px; line-height:1.5; }
+
+  @media (hover: hover) { .touch-pad { display:none; } }
 </style>
 </head>
 <body>
+<div id="app">
 
-<header>
-  <div class="brand">
-    <div class="brand-dot"></div>
-    <span id="brand-text">lemons</span>
-  </div>
-  <div class="search">
-    <input id="search" type="text" placeholder="search games…" autocomplete="off" />
-  </div>
-  <button class="icon-btn" id="btn-ab" title="About:blank cloak">◫</button>
-  <button class="icon-btn" id="btn-settings" title="Settings">⚙</button>
-</header>
-
-<div class="filters" id="filters"></div>
-
-<main>
-  <div id="grid" class="grid"></div>
-  <div id="empty" class="empty" hidden>no games match</div>
-</main>
-
-<!-- settings popover -->
-<div class="panel-pop" id="settings">
-  <h3>Tab Cloak</h3>
-  <div class="row">
-    <select id="cloak">
-      <option value="">— no cloak —</option>
-      <option value="classroom">Google Classroom</option>
-      <option value="docs">Google Docs</option>
-      <option value="drive">Google Drive</option>
-      <option value="gmail">Gmail</option>
-      <option value="canvas">Canvas</option>
-      <option value="meet">Google Meet</option>
-      <option value="khan">Khan Academy</option>
-    </select>
-    <button id="cloak-apply">Apply</button>
+  <!-- TITLE -->
+  <div class="screen active" id="title">
+    <div class="logo">FUNKIN</div>
+    <div class="tag">rhythm engine · moddable · shareable</div>
+    <button class="menu-btn" onclick="go('select')">Play</button>
+    <button class="menu-btn" onclick="go('mods')">Mods</button>
+    <button class="menu-btn" onclick="go('options')">Options</button>
   </div>
 
-  <h3>Add Custom Game</h3>
-  <div class="row full">
-    <input id="custom-name" type="text" placeholder="name" />
-    <input id="custom-url" type="text" placeholder="https://…" />
-    <input id="custom-cat" type="text" placeholder="category (optional)" />
-    <button id="custom-add">Add</button>
-  </div>
-  <div class="hint">Any iframe-able game URL. Stored locally.</div>
-
-  <h3>Reset</h3>
-  <div class="row">
-    <button id="reset-all" style="background:#333;">Clear local data</button>
-  </div>
-</div>
-
-<!-- game modal -->
-<div class="modal" id="modal">
-  <div class="modal-content">
-    <div class="modal-bar">
-      <div class="modal-title" id="modal-title">Game</div>
-      <button class="modal-btn" id="btn-fs">⛶ Fullscreen</button>
-      <button class="modal-btn" id="btn-new">↗ New Tab</button>
-      <button class="modal-btn primary" id="btn-close">✕</button>
+  <!-- SELECT -->
+  <div class="screen" id="select">
+    <div class="bar">
+      <button class="menu-btn small" onclick="go('title')">← Back</button>
+      <h2>Songs</h2>
+      <div class="diff-pills" id="diff-pills"></div>
     </div>
-    <div class="modal-frame-wrap">
-      <iframe class="modal-frame" id="modal-frame" allowfullscreen allow="autoplay; fullscreen; gamepad"></iframe>
+    <div class="song-list" id="song-list"></div>
+  </div>
+
+  <!-- PLAY -->
+  <div class="screen" id="play">
+    <div id="stage">
+      <canvas id="canvas"></canvas>
+      <div class="hud">
+        <div class="hud-title" id="hud-title">—</div>
+        <div class="hud-combo" id="hud-combo">0x</div>
+        <div class="hud-score" id="hud-score">0</div>
+        <div class="hud-acc" id="hud-acc">100%</div>
+        <button class="menu-btn small" onclick="quitSong()">Quit</button>
+      </div>
+      <div class="verdict" id="verdict"></div>
+      <div class="health-wrap"><div class="health-bar" id="health-bar" style="width:50%;"></div></div>
+      <div class="touch-pad">
+        <div class="pad p" data-lane="0">◀</div>
+        <div class="pad d" data-lane="1">▼</div>
+        <div class="pad u" data-lane="2">▲</div>
+        <div class="pad r" data-lane="3">▶</div>
+      </div>
     </div>
   </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="results">
+    <div class="rank" id="rank">S</div>
+    <div class="result-title" id="result-title">CLEAR!</div>
+    <div class="result-stats" id="result-stats"></div>
+    <div>
+      <button class="menu-btn small" onclick="go('select')">Song Select</button>
+      <button class="menu-btn small" onclick="retrySong()">Retry</button>
+    </div>
+  </div>
+
+  <!-- OPTIONS -->
+  <div class="screen" id="options">
+    <div class="bar">
+      <button class="menu-btn small" onclick="go('title')">← Back</button>
+      <h2>Options</h2>
+    </div>
+    <div style="padding:20px;">
+      <h3>Note Speed</h3>
+      <input type="range" id="opt-speed" min="300" max="900" step="50" style="width:100%;" />
+      <div class="hint" id="opt-speed-val"></div>
+      <h3>Audio Offset (ms)</h3>
+      <input type="range" id="opt-offset" min="-200" max="200" step="5" style="width:100%;" />
+      <div class="hint" id="opt-offset-val"></div>
+      <h3>Downscroll</h3>
+      <button class="menu-btn small" id="opt-down" onclick="toggleDown()">Downscroll: OFF</button>
+      <h3>Reset Scores</h3>
+      <button class="menu-btn small danger" onclick="resetScores()">Clear all save data</button>
+    </div>
+  </div>
+
+  <!-- MODS -->
+  <div class="screen" id="mods">
+    <div class="bar">
+      <button class="menu-btn small" onclick="go('title')">← Back</button>
+      <h2>Mods</h2>
+    </div>
+    <div style="padding:20px;">
+      <h3>Installed Mods</h3>
+      <div id="mod-list"></div>
+      <h3>Import Mod (paste JSON)</h3>
+      <textarea id="mod-input" placeholder='{"name":"My Pack","songs":[{"id":"song1","name":"Test","bpm":120,"difficulty":"normal","audio":"procedural","chart":[[0.5,0],[1.0,1],[1.5,2],[2.0,3]]}]}'></textarea>
+      <div class="hint">
+        audio: "procedural" (synthesized) or a URL (must be CORS-enabled .mp3/.wav/.ogg).<br>
+        chart: array of [time_seconds, lane_0_to_3].
+      </div>
+      <button class="menu-btn small" onclick="importMod()">Import</button>
+      <button class="menu-btn small" onclick="exportAll()">Export All Scores+Mods</button>
+      <h3>Load From URL</h3>
+      <input type="text" id="mod-url" placeholder="https://.../mod.json" style="width:100%; padding:10px; background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:8px; outline:none; margin-bottom:8px;" />
+      <button class="menu-btn small" onclick="importModUrl()">Fetch Mod</button>
+    </div>
+  </div>
+
 </div>
 
 <script>
-/* ============ GAME CATALOG ============ */
-/* each: { name, cat, url, color } — url must iframe-OK */
-const GAMES = [
-  { name: "2048",            cat: "puzzle",  url: "https://play2048.co/",                                     color: "#edc22e" },
-  { name: "Hextris",         cat: "puzzle",  url: "https://hextris.github.io/hextris/",                      color: "#fa7e4f" },
-  { name: "Chrome Dino",     cat: "arcade",  url: "https://chromedino.com/",                                 color: "#535353" },
-  { name: "Tetris",          cat: "classic", url: "https://chvin.github.io/react-tetris/",                   color: "#00c2ff" },
-  { name: "Astray",          cat: "arcade",  url: "https://astray.wezm.net/",                                color: "#8bc34a" },
-  { name: "HexGL",           cat: "racing",  url: "https://hexgl.bkcore.com/play/",                          color: "#ff4081" },
-  { name: "Cookie Clicker",  cat: "idle",    url: "https://orteil.dashnet.org/cookieclicker/",               color: "#c88a56" },
-  { name: "Doom (Chocolate)",cat: "classic", url: "https://silentspacemarine.com/",                          color: "#8a2d2d" },
-  { name: "Minesweeper",     cat: "classic", url: "https://cardgames.io/minesweeper/",                       color: "#4a90e2" },
-  { name: "Solitaire",       cat: "cards",   url: "https://cardgames.io/solitaire/",                         color: "#1e7b3c" },
-  { name: "Chess",           cat: "classic", url: "https://www.sparkchess.com/sparkchess-online.html",       color: "#6b4a2b" },
-  { name: "Krunker",         cat: "fps",     url: "https://krunker.io/",                                     color: "#ffcc00" },
-  { name: "Slither.io",      cat: "io",      url: "https://slither.io/",                                     color: "#8bc34a" },
-  { name: "Agar.io",         cat: "io",      url: "https://agar.io/",                                        color: "#ff6b6b" },
-  { name: "Snowball.io",     cat: "io",      url: "https://snowball.io/",                                    color: "#4fc3f7" },
-  { name: "Paper.io 2",      cat: "io",      url: "https://paper-io.com/",                                   color: "#ba68c8" },
-  { name: "Retro Bowl",      cat: "sports",  url: "https://retro-bowl.com/",                                 color: "#2e7d32" },
-  { name: "Drift Hunters",   cat: "racing",  url: "https://driftboss.github.io/drifthunters/",               color: "#b71c1c" },
-  { name: "Moto X3M",        cat: "racing",  url: "https://html5.gamedistribution.com/rvvASMiM/4ff67f99bda74da585bdffd02714bf7a/index.html", color: "#f57c00" },
-  { name: "Subway Surfers",  cat: "arcade",  url: "https://poki.com/en/g/subway-surfers", color: "#ff9800" },
+/* ============ STATE + SAVES ============ */
+const SAVE = {
+  scores: JSON.parse(localStorage.getItem('fnf-scores') || '{}'),
+  mods: JSON.parse(localStorage.getItem('fnf-mods') || '[]'),
+  settings: JSON.parse(localStorage.getItem('fnf-settings') || '{"speed":600,"offset":0,"down":false}'),
+};
+function saveAll() {
+  localStorage.setItem('fnf-scores', JSON.stringify(SAVE.scores));
+  localStorage.setItem('fnf-mods', JSON.stringify(SAVE.mods));
+  localStorage.setItem('fnf-settings', JSON.stringify(SAVE.settings));
+}
+
+/* ============ BUILT-IN SONGS (procedural audio) ============ */
+function genChart(bpm, bars, pattern) {
+  // pattern = array of beat-fraction slots; each slot has a lane or -1 for rest
+  const beat = 60/bpm;
+  const chart = [];
+  for (let b = 0; b < bars; b++) {
+    for (let i = 0; i < pattern.length; i++) {
+      const slot = pattern[i];
+      if (slot < 0) continue;
+      const time = (b * pattern.length + i) * (beat / 2) + 2.0; // start after 2s lead-in
+      chart.push([time, slot]);
+    }
+  }
+  return chart;
+}
+
+const BUILTIN = [
+  {
+    id: 'tutorial', name: 'Tutorial', difficulty: 'easy', bpm: 100, audio: 'procedural',
+    chart: genChart(100, 16, [0,-1,1,-1,2,-1,3,-1]),
+  },
+  {
+    id: 'bopeebo', name: 'Opener', difficulty: 'normal', bpm: 120, audio: 'procedural',
+    chart: genChart(120, 24, [0,2,1,3,0,2,-1,1, 3,2,1,0,2,-1,3,-1]),
+  },
+  {
+    id: 'fresh', name: 'Fresh', difficulty: 'hard', bpm: 140, audio: 'procedural',
+    chart: genChart(140, 32, [0,1,2,3,3,2,1,0, 0,-1,3,-1,1,2,1,3, 2,3,2,1,0,1,0,3, 3,2,3,0,1,0,2,1]),
+  },
 ];
 
-const CATEGORIES = ["all", "action", "arcade", "puzzle", "classic", "racing", "sports", "io", "fps", "idle", "cards", "custom"];
-
-/* ============ CLOAK PRESETS ============ */
-const CLOAKS = {
-  classroom: { title: "Classes", favicon: "https://ssl.gstatic.com/classroom/favicon.png" },
-  docs:      { title: "Untitled document - Google Docs", favicon: "https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico" },
-  drive:     { title: "My Drive - Google Drive", favicon: "https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png" },
-  gmail:     { title: "Inbox (12) - Gmail", favicon: "https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico" },
-  canvas:    { title: "Dashboard", favicon: "https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico" },
-  meet:      { title: "Google Meet", favicon: "https://www.gstatic.com/meet/google_meet_horiz_wordmark_2020q4_1x_icon_124_40_2373e79660dabbf194273d27aa7ee1f5.png" },
-  khan:      { title: "Khan Academy", favicon: "https://cdn.kastatic.org/images/favicon.ico?logo" },
-};
-
-/* ============ STATE ============ */
-const state = {
-  filter: "all",
-  query: "",
-  custom: JSON.parse(localStorage.getItem("lemons-custom") || "[]"),
-  cloak: localStorage.getItem("lemons-cloak") || "",
-};
-
-/* ============ RENDER ============ */
-const $ = (id) => document.getElementById(id);
-const grid = $("grid");
-const empty = $("empty");
-
-function allGames() {
-  return [...GAMES, ...state.custom];
-}
-
-function renderFilters() {
-  const bar = $("filters");
-  bar.innerHTML = "";
-  for (const cat of CATEGORIES) {
-    const b = document.createElement("button");
-    b.className = "pill" + (state.filter === cat ? " active" : "");
-    b.textContent = cat;
-    b.onclick = () => { state.filter = cat; renderFilters(); renderGrid(); };
-    bar.appendChild(b);
+/* ============ ALL SONGS + MODS ============ */
+function allSongs() {
+  const out = [...BUILTIN];
+  for (const mod of SAVE.mods) {
+    for (const s of mod.songs || []) {
+      out.push({ ...s, modName: mod.name });
+    }
   }
+  return out;
+}
+function getSong(id) { return allSongs().find(s => s.id === id); }
+
+/* ============ SCREEN NAV ============ */
+function go(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  if (name === 'select') renderSongs();
+  if (name === 'mods')   renderMods();
+  if (name === 'options')renderOptions();
 }
 
-function renderGrid() {
-  grid.innerHTML = "";
-  const q = state.query.trim().toLowerCase();
-  const list = allGames().filter(g => {
-    if (state.filter !== "all" && g.cat !== state.filter) return false;
-    if (q && !g.name.toLowerCase().includes(q)) return false;
-    return true;
-  });
+/* ============ SONG SELECT ============ */
+let selectedDiff = 'all';
+function renderSongs() {
+  const list = document.getElementById('song-list');
+  const pills = document.getElementById('diff-pills');
+  const diffs = ['all','easy','normal','hard','expert'];
+  pills.innerHTML = diffs.map(d => `<div class="diff-pill ${d===selectedDiff?'active':''}" onclick="selectedDiff='${d}';renderSongs();">${d}</div>`).join('');
 
-  if (!list.length) { empty.hidden = false; return; }
-  empty.hidden = true;
-
-  for (const g of list) {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.onclick = () => openGame(g);
-    const letter = g.name.charAt(0).toUpperCase();
-    card.innerHTML = `
-      <div class="card-thumb" style="background:${g.color || '#1c1c28'};color:#fff;">${letter}</div>
-      <div class="card-body">
-        <div class="card-title">${escapeHtml(g.name)}</div>
-        <div class="card-cat">${escapeHtml(g.cat)}</div>
+  list.innerHTML = '';
+  const filtered = allSongs().filter(s => selectedDiff === 'all' || (s.difficulty||'normal') === selectedDiff);
+  if (!filtered.length) { list.innerHTML = '<div class="hint">no songs at this difficulty</div>'; return; }
+  for (const s of filtered) {
+    const sc = SAVE.scores[s.id];
+    const row = document.createElement('div');
+    row.className = 'song-row';
+    row.onclick = () => startSong(s.id);
+    row.innerHTML = `
+      <div class="song-info">
+        <div class="song-name">${esc(s.name)}</div>
+        <div class="song-meta">${esc(s.difficulty||'normal')} · ${s.bpm||120} BPM · ${s.chart.length} notes${s.modName?' · '+esc(s.modName):''}</div>
       </div>
-    `;
-    grid.appendChild(card);
+      <div class="song-score">
+        <div class="score-val">${sc ? sc.score : '—'}</div>
+        <div class="score-sub">${sc ? sc.rank+' · '+sc.accuracy.toFixed(1)+'%' : 'unplayed'}</div>
+      </div>`;
+    list.appendChild(row);
   }
 }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+/* ============ AUDIO ENGINE ============ */
+let audioCtx, masterGain;
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.3;
+  masterGain.connect(audioCtx.destination);
 }
 
-/* ============ MODAL ============ */
-function openGame(g) {
-  $("modal-title").textContent = g.name;
-  $("modal-frame").src = g.url;
-  $("modal").classList.add("open");
-  document.body.style.overflow = "hidden";
+function playHit(lane) {
+  if (!audioCtx) return;
+  const freqs = [220, 165, 330, 494]; // left, down, up, right
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = 'triangle';
+  o.frequency.value = freqs[lane];
+  g.gain.setValueAtTime(0.25, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+  o.connect(g).connect(masterGain);
+  o.start();
+  o.stop(audioCtx.currentTime + 0.12);
 }
-function closeGame() {
-  $("modal").classList.remove("open");
-  $("modal-frame").src = "about:blank";
-  document.body.style.overflow = "";
+function playMiss() {
+  if (!audioCtx) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(140, audioCtx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(60, audioCtx.currentTime + 0.2);
+  g.gain.setValueAtTime(0.2, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+  o.connect(g).connect(masterGain);
+  o.start();
+  o.stop(audioCtx.currentTime + 0.2);
 }
-$("btn-close").onclick = closeGame;
-$("btn-fs").onclick = () => {
-  const f = $("modal-frame");
-  if (f.requestFullscreen) f.requestFullscreen();
-  else if (f.webkitRequestFullscreen) f.webkitRequestFullscreen();
-};
-$("btn-new").onclick = () => {
-  const url = $("modal-frame").src;
-  if (url && url !== "about:blank") window.open(url, "_blank");
-};
 
-/* ============ SEARCH ============ */
-$("search").addEventListener("input", (e) => {
-  state.query = e.target.value;
-  renderGrid();
-});
+/* procedural backing track: kick + snare + hat + bass per BPM */
+let bgSchedule = [];
+function scheduleBackingTrack(bpm, duration, startAt) {
+  bgSchedule = [];
+  const beat = 60 / bpm;
+  const total = Math.floor(duration / (beat/4));
+  for (let i = 0; i < total; i++) {
+    const t = startAt + i * (beat/4);
+    const b = i % 16;
+    if (b % 4 === 0) scheduleDrum(t, 'kick');
+    if (b % 8 === 4) scheduleDrum(t, 'snare');
+    scheduleDrum(t, 'hat');
+    if (b % 4 === 0) scheduleBass(t, bpm, b);
+  }
+}
+function scheduleDrum(t, kind) {
+  if (!audioCtx) return;
+  if (kind === 'kick') {
+    const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(120,t); o.frequency.exponentialRampToValueAtTime(40,t+0.1);
+    g.gain.setValueAtTime(0.5,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.15);
+    o.connect(g).connect(masterGain); o.start(t); o.stop(t+0.15);
+  } else if (kind === 'snare') {
+    const bufferSize = audioCtx.sampleRate * 0.1;
+    const buf = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i=0;i<bufferSize;i++) data[i] = (Math.random()*2-1) * (1 - i/bufferSize);
+    const src = audioCtx.createBufferSource(); src.buffer = buf;
+    const g = audioCtx.createGain(); g.gain.value = 0.3;
+    const f = audioCtx.createBiquadFilter(); f.type='highpass'; f.frequency.value=1000;
+    src.connect(f).connect(g).connect(masterGain); src.start(t);
+  } else if (kind === 'hat') {
+    const bufferSize = audioCtx.sampleRate * 0.03;
+    const buf = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i=0;i<bufferSize;i++) data[i] = (Math.random()*2-1) * (1 - i/bufferSize);
+    const src = audioCtx.createBufferSource(); src.buffer = buf;
+    const g = audioCtx.createGain(); g.gain.value = 0.08;
+    const f = audioCtx.createBiquadFilter(); f.type='highpass'; f.frequency.value=6000;
+    src.connect(f).connect(g).connect(masterGain); src.start(t);
+  }
+}
+function scheduleBass(t, bpm, b) {
+  const notes = [55, 55, 62, 73]; // A1 A1 D2 D2
+  const idx = Math.floor((b/4)) % 4;
+  const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+  o.type='sawtooth'; o.frequency.value = notes[idx];
+  const beat = 60/bpm;
+  g.gain.setValueAtTime(0.15,t); g.gain.exponentialRampToValueAtTime(0.001,t+beat*0.9);
+  const f = audioCtx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=400;
+  o.connect(f).connect(g).connect(masterGain); o.start(t); o.stop(t+beat);
+}
 
-/* ============ SETTINGS ============ */
-$("btn-settings").onclick = () => $("settings").classList.toggle("open");
-$("cloak-apply").onclick = () => {
-  const v = $("cloak").value;
-  state.cloak = v;
-  localStorage.setItem("lemons-cloak", v);
-  applyCloak();
-};
-$("custom-add").onclick = () => {
-  const name = $("custom-name").value.trim();
-  const url = $("custom-url").value.trim();
-  const cat = ($("custom-cat").value.trim() || "custom").toLowerCase();
-  if (!name || !url) return;
-  state.custom.push({ name, url, cat, color: "#444" });
-  localStorage.setItem("lemons-custom", JSON.stringify(state.custom));
-  $("custom-name").value = $("custom-url").value = $("custom-cat").value = "";
-  renderGrid();
-};
-$("reset-all").onclick = () => {
-  if (!confirm("Clear all saved games and settings?")) return;
-  localStorage.clear();
-  location.reload();
-};
+/* external audio */
+let externalAudio = null;
+async function loadExternalAudio(url) {
+  try {
+    const res = await fetch(url);
+    const buf = await res.arrayBuffer();
+    return await audioCtx.decodeAudioData(buf);
+  } catch (e) { console.warn('audio load fail', e); return null; }
+}
+function playBuffer(buffer, startAt) {
+  const src = audioCtx.createBufferSource();
+  src.buffer = buffer;
+  src.connect(masterGain);
+  src.start(startAt);
+  return src;
+}
 
-function applyCloak() {
-  const c = CLOAKS[state.cloak];
-  if (!c) {
-    document.title = "Lemons";
-    $("favicon").href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23fb2651'/%3E%3C/svg%3E";
+/* ============ GAMEPLAY ============ */
+const CANVAS = document.getElementById('canvas');
+const CTX = CANVAS.getContext('2d');
+const LANE_COLORS = ['#c23dcb','#3dafe8','#3de87a','#e8443d'];
+const KEY_MAP = { 'ArrowLeft':0, 'a':0, 'A':0, 'ArrowDown':1, 's':1, 'S':1, 'ArrowUp':2, 'w':2, 'W':2, 'ArrowRight':3, 'd':3, 'D':3 };
+const WINDOWS = { sick:60, good:120, bad:180, shit:250 }; // ms
+const SCORES  = { sick:350, good:200, bad:100, shit:50, miss:-50 };
+
+let game = null;
+
+function resizeCanvas() {
+  const r = CANVAS.getBoundingClientRect();
+  CANVAS.width = r.width * devicePixelRatio;
+  CANVAS.height = r.height * devicePixelRatio;
+  CTX.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+}
+window.addEventListener('resize', resizeCanvas);
+
+function startSong(id) {
+  const song = getSong(id);
+  if (!song) return;
+  initAudio();
+  go('play');
+  requestAnimationFrame(() => {
+    resizeCanvas();
+    runSong(song);
+  });
+}
+function retrySong() { if (game) startSong(game.song.id); }
+function quitSong() {
+  if (game) { game.quit = true; }
+  go('select');
+}
+
+async function runSong(song) {
+  document.getElementById('hud-title').textContent = song.name;
+  const dur = Math.max(...song.chart.map(n => n[0])) + 3;
+  let buffer = null;
+  if (song.audio && song.audio !== 'procedural' && /^https?:\/\//.test(song.audio)) {
+    buffer = await loadExternalAudio(song.audio);
+  }
+
+  const leadIn = 2.0;
+  const startAt = audioCtx.currentTime + leadIn;
+  if (buffer) playBuffer(buffer, startAt);
+  else scheduleBackingTrack(song.bpm||120, dur, startAt);
+
+  game = {
+    song, startAt, quit:false, done:false,
+    notes: song.chart.map(([t,l]) => ({ t, l, hit:false, miss:false, judged:false })),
+    score:0, combo:0, maxCombo:0, health:50,
+    counts:{sick:0,good:0,bad:0,shit:0,miss:0},
+    hitAnim:[0,0,0,0], // lane press animation
+    verdictEl: document.getElementById('verdict'),
+  };
+  loop();
+}
+
+function songTime() {
+  return audioCtx.currentTime - game.startAt;
+}
+
+function loop() {
+  if (!game) return;
+  if (game.quit) { game = null; return; }
+
+  const t = songTime();
+  const song = game.song;
+
+  // miss notes past window
+  for (const n of game.notes) {
+    if (n.judged) continue;
+    if ((t - n.t)*1000 > WINDOWS.shit) {
+      n.judged = true; n.miss = true;
+      game.counts.miss++;
+      game.combo = 0;
+      game.health = Math.max(0, game.health - 4);
+      game.score += SCORES.miss;
+      showVerdict('MISS', '#ff5050');
+    }
+  }
+
+  // check end
+  const lastTime = song.chart.length ? song.chart[song.chart.length-1][0] : 0;
+  if (t > lastTime + 2) { finishSong(); return; }
+  if (game.health <= 0) { finishSong(); return; }
+
+  render(t);
+  updateHUD();
+  requestAnimationFrame(loop);
+}
+
+function render(t) {
+  const w = CANVAS.clientWidth, h = CANVAS.clientHeight;
+  CTX.clearRect(0,0,w,h);
+
+  // lanes
+  const laneW = Math.min(80, w/5);
+  const totalW = laneW*4 + 12;
+  const left = (w - totalW) / 2;
+  const down = SAVE.settings.down;
+  const strumY = down ? 60 : h - 160;
+  const speed = SAVE.settings.speed;
+
+  for (let i = 0; i < 4; i++) {
+    const x = left + i * (laneW + 4);
+    // lane bg
+    CTX.fillStyle = 'rgba(255,255,255,0.03)';
+    CTX.fillRect(x, 0, laneW, h);
+
+    // strum zone circle
+    CTX.strokeStyle = LANE_COLORS[i];
+    CTX.lineWidth = game.hitAnim[i] > 0 ? 6 : 3;
+    if (game.hitAnim[i] > 0) game.hitAnim[i] -= 0.08;
+    CTX.beginPath();
+    CTX.arc(x + laneW/2, strumY, laneW*0.4, 0, Math.PI*2);
+    CTX.stroke();
+    if (game.hitAnim[i] > 0.5) {
+      CTX.fillStyle = LANE_COLORS[i] + '80';
+      CTX.fill();
+    }
+    drawArrow(x + laneW/2, strumY, laneW*0.3, i, LANE_COLORS[i], game.hitAnim[i] > 0.3);
+  }
+
+  // notes
+  for (const n of game.notes) {
+    if (n.judged) continue;
+    const dt = n.t - t; // seconds until it should be hit
+    let y;
+    if (down) y = strumY - dt * speed;
+    else      y = strumY + dt * speed;
+    if (y < -50 || y > h + 50) continue;
+    const x = left + n.l * (laneW + 4) + laneW/2;
+    drawArrow(x, y, laneW*0.35, n.l, LANE_COLORS[n.l], true);
+  }
+}
+function drawArrow(cx, cy, r, lane, color, filled) {
+  CTX.save();
+  CTX.translate(cx, cy);
+  CTX.rotate([Math.PI, Math.PI/2, -Math.PI/2, 0][lane]);
+  CTX.beginPath();
+  CTX.moveTo(r, 0);
+  CTX.lineTo(0, -r);
+  CTX.lineTo(0, -r*0.4);
+  CTX.lineTo(-r, -r*0.4);
+  CTX.lineTo(-r, r*0.4);
+  CTX.lineTo(0, r*0.4);
+  CTX.lineTo(0, r);
+  CTX.closePath();
+  if (filled) { CTX.fillStyle = color; CTX.fill(); }
+  CTX.strokeStyle = color; CTX.lineWidth = 3; CTX.stroke();
+  CTX.restore();
+}
+
+function updateHUD() {
+  document.getElementById('hud-score').textContent = game.score;
+  document.getElementById('hud-combo').textContent = game.combo + 'x';
+  const total = game.counts.sick + game.counts.good + game.counts.bad + game.counts.shit + game.counts.miss;
+  const weighted = game.counts.sick + game.counts.good*0.7 + game.counts.bad*0.3 + game.counts.shit*0.1;
+  const acc = total ? (weighted/total)*100 : 100;
+  document.getElementById('hud-acc').textContent = acc.toFixed(1) + '%';
+  document.getElementById('health-bar').style.width = game.health + '%';
+}
+
+function tryHit(lane) {
+  if (!game) return;
+  game.hitAnim[lane] = 1;
+  const t = songTime();
+  // find closest unhit note in this lane
+  let best = null, bestDiff = Infinity;
+  for (const n of game.notes) {
+    if (n.judged || n.l !== lane) continue;
+    const diff = Math.abs((n.t - t)*1000 + SAVE.settings.offset);
+    if (diff < bestDiff) { bestDiff = diff; best = n; }
+  }
+  if (!best || bestDiff > WINDOWS.shit) {
+    playHit(lane); // still play sound but don't judge
     return;
   }
-  document.title = c.title;
-  $("favicon").href = c.favicon;
+  best.judged = true; best.hit = true;
+  let verdict, color;
+  if (bestDiff <= WINDOWS.sick) { verdict='SICK!'; color='#ffd700'; game.score += SCORES.sick; game.counts.sick++; }
+  else if (bestDiff <= WINDOWS.good) { verdict='GOOD';  color='#4aff8a'; game.score += SCORES.good; game.counts.good++; }
+  else if (bestDiff <= WINDOWS.bad)  { verdict='BAD';   color='#ff9f40'; game.score += SCORES.bad;  game.counts.bad++; }
+  else                                { verdict='SHIT';  color='#ff5050'; game.score += SCORES.shit; game.counts.shit++; }
+  game.combo++;
+  if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+  game.health = Math.min(100, game.health + 2);
+  showVerdict(verdict, color);
+  playHit(lane);
 }
 
-/* ============ ABOUT:BLANK LAUNCHER ============ */
-$("btn-ab").onclick = () => {
-  const w = window.open("about:blank", "_blank");
-  if (!w) { alert("Pop-up blocked. Allow pop-ups for this site."); return; }
-  const iframe = w.document.createElement("iframe");
-  iframe.src = location.href;
-  iframe.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;";
-  w.document.body.style.cssText = "margin:0;overflow:hidden;";
-  w.document.title = CLOAKS[state.cloak]?.title || "about:blank";
-  w.document.body.appendChild(iframe);
-};
+function showVerdict(text, color) {
+  if (!game) return;
+  const el = game.verdictEl;
+  el.textContent = text;
+  el.style.color = color;
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+}
 
-/* close modal on backdrop click */
-$("modal").addEventListener("click", (e) => {
-  if (e.target === $("modal")) closeGame();
+/* input */
+document.addEventListener('keydown', (e) => {
+  if (!game) return;
+  const lane = KEY_MAP[e.key];
+  if (lane !== undefined && !e.repeat) tryHit(lane);
+});
+document.querySelectorAll('.touch-pad .pad').forEach(pad => {
+  const lane = +pad.dataset.lane;
+  const on = (e) => { e.preventDefault(); pad.classList.add('active'); tryHit(lane); };
+  const off = (e) => { e.preventDefault(); pad.classList.remove('active'); };
+  pad.addEventListener('touchstart', on, {passive:false});
+  pad.addEventListener('touchend', off, {passive:false});
+  pad.addEventListener('mousedown', on);
+  pad.addEventListener('mouseup', off);
+  pad.addEventListener('mouseleave', off);
 });
 
-/* esc to close */
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeGame();
-});
+/* finish + save */
+function finishSong() {
+  const total = game.counts.sick + game.counts.good + game.counts.bad + game.counts.shit + game.counts.miss;
+  const weighted = game.counts.sick + game.counts.good*0.7 + game.counts.bad*0.3 + game.counts.shit*0.1;
+  const acc = total ? (weighted/total)*100 : 0;
+  let rank;
+  if (game.counts.miss === 0 && acc >= 99) rank = 'S';
+  else if (acc >= 90) rank = 'A';
+  else if (acc >= 75) rank = 'B';
+  else if (acc >= 60) rank = 'C';
+  else rank = 'F';
+  const died = game.health <= 0;
+  const songId = game.song.id;
+  const prev = SAVE.scores[songId];
+  const record = { score: game.score, maxCombo: game.maxCombo, accuracy: acc, rank, counts: game.counts };
+  if (!prev || record.score > prev.score) SAVE.scores[songId] = record;
+  saveAll();
 
-/* ============ INIT ============ */
-if (state.cloak) { $("cloak").value = state.cloak; applyCloak(); }
-renderFilters();
-renderGrid();
+  // show results
+  document.getElementById('result-title').textContent = died ? 'GAME OVER' : 'CLEAR!';
+  const rankEl = document.getElementById('rank');
+  rankEl.textContent = rank; rankEl.className = 'rank ' + rank.toLowerCase();
+  document.getElementById('result-stats').innerHTML = `
+    <div class="result-row"><span class="k">Score</span><span>${game.score}</span></div>
+    <div class="result-row"><span class="k">Accuracy</span><span>${acc.toFixed(2)}%</span></div>
+    <div class="result-row"><span class="k">Max Combo</span><span>${game.maxCombo}x</span></div>
+    <div class="result-row"><span class="k">Sick</span><span>${game.counts.sick}</span></div>
+    <div class="result-row"><span class="k">Good</span><span>${game.counts.good}</span></div>
+    <div class="result-row"><span class="k">Bad</span><span>${game.counts.bad}</span></div>
+    <div class="result-row"><span class="k">Shit</span><span>${game.counts.shit}</span></div>
+    <div class="result-row"><span class="k">Miss</span><span>${game.counts.miss}</span></div>
+    ${prev ? `<div class="result-row"><span class="k">Previous Best</span><span>${prev.score} (${prev.rank})</span></div>` : ''}
+  `;
+  game = null;
+  go('results');
+}
+
+/* ============ MODS UI ============ */
+function renderMods() {
+  const list = document.getElementById('mod-list');
+  list.innerHTML = '';
+  if (!SAVE.mods.length) { list.innerHTML = '<div class="hint">no mods installed yet</div>'; return; }
+  SAVE.mods.forEach((m, i) => {
+    const row = document.createElement('div');
+    row.className = 'mod-row';
+    row.innerHTML = `
+      <div>
+        <div class="n">${esc(m.name || 'Unnamed')}</div>
+        <div class="c">${(m.songs||[]).length} song(s)</div>
+      </div>
+      <button class="menu-btn small danger" onclick="removeMod(${i})">Remove</button>`;
+    list.appendChild(row);
+  });
+}
+function importMod() {
+  const raw = document.getElementById('mod-input').value.trim();
+  if (!raw) return;
+  try {
+    const mod = JSON.parse(raw);
+    if (!mod.name || !Array.isArray(mod.songs)) throw new Error('needs name + songs[]');
+    for (const s of mod.songs) {
+      if (!s.id || !s.name || !Array.isArray(s.chart)) throw new Error('song needs id, name, chart[]');
+    }
+    SAVE.mods.push(mod); saveAll();
+    document.getElementById('mod-input').value = '';
+    renderMods();
+    alert('mod imported: ' + mod.name);
+  } catch (e) { alert('bad mod JSON: ' + e.message); }
+}
+async function importModUrl() {
+  const url = document.getElementById('mod-url').value.trim();
+  if (!url) return;
+  try {
+    const res = await fetch(url);
+    const mod = await res.json();
+    if (!mod.name || !Array.isArray(mod.songs)) throw new Error('needs name + songs[]');
+    SAVE.mods.push(mod); saveAll();
+    renderMods();
+    alert('mod loaded: ' + mod.name);
+  } catch (e) { alert('fetch failed: ' + e.message); }
+}
+function removeMod(i) {
+  if (!confirm('remove this mod?')) return;
+  SAVE.mods.splice(i,1); saveAll(); renderMods();
+}
+function exportAll() {
+  const blob = new Blob([JSON.stringify({scores:SAVE.scores,mods:SAVE.mods,settings:SAVE.settings},null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'funkin-save.json'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ============ OPTIONS ============ */
+function renderOptions() {
+  const s = SAVE.settings;
+  const sp = document.getElementById('opt-speed'); sp.value = s.speed;
+  const of = document.getElementById('opt-offset'); of.value = s.offset;
+  document.getElementById('opt-speed-val').textContent = s.speed + ' px/s';
+  document.getElementById('opt-offset-val').textContent = s.offset + ' ms';
+  document.getElementById('opt-down').textContent = 'Downscroll: ' + (s.down ? 'ON' : 'OFF');
+  sp.oninput = () => { s.speed = +sp.value; saveAll(); document.getElementById('opt-speed-val').textContent = s.speed + ' px/s'; };
+  of.oninput = () => { s.offset = +of.value; saveAll(); document.getElementById('opt-offset-val').textContent = s.offset + ' ms'; };
+}
+function toggleDown() { SAVE.settings.down = !SAVE.settings.down; saveAll(); renderOptions(); }
+function resetScores() {
+  if (!confirm('clear ALL saved data (scores, mods, settings)?')) return;
+  localStorage.clear();
+  SAVE.scores = {}; SAVE.mods = []; SAVE.settings = {speed:600,offset:0,down:false};
+  go('title');
+}
+
+/* kick */
+window.addEventListener('load', () => { renderSongs(); });
+window.addEventListener('click', () => { initAudio(); }, { once: true });
+window.addEventListener('touchstart', () => { initAudio(); }, { once: true });
 </script>
 </body>
 </html>
